@@ -16,6 +16,7 @@
  * @date        2026-05-22
  */
 
+
 ENTRY(__Reset_Handler)
 
 MEMORY
@@ -24,7 +25,7 @@ MEMORY
     RAM   (rwx) : ORIGIN = 0x08000000, LENGTH = 256K
 }
 
-_estack = ORIGIN(RAM) + LENGTH(RAM);
+PROVIDE(__estack = ORIGIN(RAM) + LENGTH(RAM));
 
 _Min_Heap_Size = 0x2000; 
 _Min_Stack_Size = 0x800;
@@ -36,20 +37,20 @@ SECTIONS
     /****************/
 
     /* put the RVT in the beginning */
-    .vectors :
+    .isr_vector :
     {
-        KEEP(*(.vectors))
+        . = ALIGN(4); /* should be 0x00000000 in any case! */
+        KEEP(*(.isr_vector))
     } > FLASH
-
 
 
     /********/
     /* CODE */
     /********/
 
-    /* follow with other program code */
     .text :
     {
+        . = ALIGN(4);
         *(.text*)
         *(.rodata*)
     } > FLASH
@@ -62,31 +63,29 @@ SECTIONS
 
     .data :
     {
-        _sdata = .;
+        . = ALIGN(4);
+        PROVIDE(__sdata = .);
         *(.data*)
-        _edata = .;
+        PROVIDE(__edata = .);
     } > RAM AT > FLASH
 
-    _sidata = LOADADDR(.data);
+    PROVIDE(__sidata = LOADADDR(.data));
 
     .bss :
     {
-        _sbss = .;
+        . = ALIGN(4);
+        PROVIDE(__sbss = .);
         *(.bss*)
         *(.COMMON)
-        _ebss = .;
+        PROVIDE(__ebss = .);
+    } > RAM
+
+
+    /* discard basic libraries */
+    /DISCARD/ :
+    {
+        libc.a:* ( * )
+        libm.a:* ( * )
+        libgcc.a:* ( * )
     }
-
-
-
-    /*********************/
-    /* ROUTE LABELS TO C */
-    /*********************/
-
-    PROVIDE(__estack = _estack);
-    PROVIDE(__sidata = _sidata);
-    PROVIDE(__sdata = _sdata);
-    PROVIDE(__edata = _sdata);
-    PROVIDE(__sbss = _sbss);
-    PROVIDE(__ebss = _sbss);
 }
