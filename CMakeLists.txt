@@ -38,7 +38,7 @@ set(CPU_FLAGS
     -mcpu=cortex-r4
     -marm
 #    -mthumb
-#    -mbig-endian
+    -mbig-endian
 #    -mbe8
 )
 
@@ -55,6 +55,24 @@ set(COMMON_FLAGS
     -Wall
     -Wextra
 )
+
+if (CMAKE_BUILD_TYPE MATCHES "Debug")
+    message(STATUS "\n\n==================\nBuilding for Debug\n==================\n\n")
+    set(COMMON_FLAGS
+        ${COMMON_FLAGS}
+        -O0
+        -g3
+    )
+elseif (CMAKE_BUILD_TYPE MATCHES "Release")
+    message(STATUS "\n\n====================\nBuilding for Release\n====================\n\n")
+    set(COMMON_FLAGS
+        ${COMMON_FLAGS}
+        -O3
+    )
+else ()
+    message(SEND_ERROR "Unknown build type")
+    return()
+endif ()
 
 # ------------------------------------------------------------
 # Linker Flags
