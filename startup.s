@@ -16,6 +16,7 @@
  * @date        2026-05-22
  */
 
+
 /**************/
 /* INIT STUFF */
 /**************/
@@ -25,21 +26,11 @@
 .cpu cortex-r4
 .arm
 
-/* label values will be provided by the linker script */
-.word __estack
-.word  __sidata 
-.word  __sdata
-.word  __edata
-.word  __sbss
-.word  __ebss
-
-
-
 /********************************/
 /* implement weak reset handler */
 /********************************/
 
-.section .text.__Reset_Handler
+.section .text.__Reset_Handler, "ax"
 .weak __Reset_Handler
 .type __Reset_Hanlder, %function
 __Reset_Handler:
@@ -87,8 +78,17 @@ LoopFillZerobss:
 /* VECTOR TABLE */
 /****************/
 
-.section .isr_vector, "ax", %progbits
+.section .isr_vector, "a"
+.global isr_vector
 .type isr_vector, %object
 
 isr_vector:
     .word __estack
+    .word __Reset_Handler /* Reset Handler */
+    .word 0 /* Undifined Handler */
+    .word 0 /* Supervisor Call */
+    .word 0 /* Prefetch abort */
+    .word 0 /* Data abort */
+    .word 0 /* Reserved */
+    .word 0 /* IRQ */
+    .word 0 /* FIQ (Fast IRQ) */
