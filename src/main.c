@@ -43,6 +43,8 @@
  */
 int main(void)
 {
+    volatile int i = 10;
+
     /* GIO Global Control Register */
     GIOGCR0 |= (1U << 0);
 
@@ -52,6 +54,14 @@ int main(void)
 
     MIAN_LOOP:
         GIODOUTA ^= (1U << 0); /* Toggle GIO in loop */
+
+        i++;
+
+        if (i > 25)
+        {
+            i = 10;
+        }
+
     goto MIAN_LOOP;
 
     return 0;
