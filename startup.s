@@ -24,7 +24,17 @@
 /* generaly settings */
 .syntax unified
 .cpu cortex-r4
-.arm
+.thumb
+
+.global __Reset_Handler
+.global __Undefined_Handler
+.global __Supervisor_Call
+.global __Prefetch_Abort
+.global __Data_Abort
+.global __Interrupt_Request
+.global __Fast_IRQ
+
+
 
 /********************************/
 /* implement weak reset handler */
@@ -32,7 +42,7 @@
 
 .section .text.__Reset_Handler, "ax"
 .weak __Reset_Handler
-.type __Reset_Hanlder, %function
+.type __Reset_Handler, %function
 __Reset_Handler:
     ldr sp, = __estack
 
@@ -85,10 +95,10 @@ LoopFillZerobss:
 isr_vector:
     .word __estack
     .word __Reset_Handler /* Reset Handler */
-    .word 0 /* Undifined Handler */
-    .word 0 /* Supervisor Call */
-    .word 0 /* Prefetch abort */
-    .word 0 /* Data abort */
+    .word __Undefined_Handler /* Undifined Handler */
+    .word __Supervisor_Call /* Supervisor Call */
+    .word __Prefetch_Abort /* Prefetch abort */
+    .word __Data_Abort /* Data abort */
     .word 0 /* Reserved */
-    .word 0 /* IRQ */
-    .word 0 /* FIQ (Fast IRQ) */
+    .word __Interrupt_Request /* IRQ */
+    .word __Fast_IRQ /* FIQ (Fast IRQ) */

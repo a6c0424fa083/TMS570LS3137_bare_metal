@@ -36,8 +36,8 @@ enable_testing()
 
 set(CPU_FLAGS
     -mcpu=cortex-r4
-    -marm
-#    -mthumb
+#    -marm
+    -mthumb
     -mbig-endian
 #    -mbe8
 )
@@ -94,6 +94,7 @@ set(MAIN_TARGET_NAME firmware)
 
 add_executable(${MAIN_TARGET_NAME}
     startup.s
+    src/startup.c
     src/main.c
 )
 
