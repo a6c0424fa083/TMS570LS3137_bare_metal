@@ -1,68 +1,52 @@
 /**
- * @file        main.c
- * @brief       
- ************************************************************
+ * main.c
+ * TMS570LS3137 bare-metal blink example
  *
- * @attention
- * Copyright (c) 2026 Jannis Sauer
- *
- * @attention
- * This files content falls under the
- * GNU General Public License V. 3
- * (see LICENSE file for more context)
- *
- ************************************************************
- * @author      Jannis Sauer
- * @date        2026-05-22
+ * Blinks GIOA[0] by toggling DOUT in a software delay loop.
+ * After tms570_system_init() returns, the clock/peripheral/GIO
+ * subsystems are fully operational.
  */
-
 
 #include <stdint.h>
+#include "tms570_init.h"
 
-/* excluded for now... */
-//#include "cmsis_compiler.h"
-//#include "core_cr4.h"
+/* ------------------------------------------------------------------ */
+/*  Simple software delay                                               */
+/*  At ~10 MHz LPO and -O0: each iteration ≈ 4-6 cycles               */
+/*  delay(500000) ≈ ~200-300 ms – adjust to taste                      */
+/* ------------------------------------------------------------------ */
+static void delay(volatile uint32_t count)
+{
+    while (count--) {}
+}
 
-/**
- * @brief These values are based on SPNU499C p. 1029
- */
-#define GIO_BASE   0xFFF7BC00U /* Base address of GIO Resisters*/
-#define GIOGCR0    (*(volatile uint32_t *)(GIO_BASE + 0x00U)) /* Global Control Register */
-#define GIODIRA    (*(volatile uint32_t *)(GIO_BASE + 0x34U)) /* Data Direction Register (A) */
-#define GIODINA    (*(volatile uint32_t *)(GIO_BASE + 0x38U)) /* Data Input Register (A) */
-#define GIODOUTA   (*(volatile uint32_t *)(GIO_BASE + 0x3CU)) /* Data Output Register (A) */
-#define GIODSETA   (*(volatile uint32_t *)(GIO_BASE + 0x40U)) /* Data Set Register (A) */
-#define GIODCLRA   (*(volatile uint32_t *)(GIO_BASE + 0x44U)) /* Data Clear Register (A) */
-#define GIOPDRA    (*(volatile uint32_t *)(GIO_BASE + 0x48U)) /* Open Drain Register (A) */
-#define GIOPULDISA (*(volatile uint32_t *)(GIO_BASE + 0x4CU)) /* Pull Disable Register (A) */
-#define GIOPSLA    (*(volatile uint32_t *)(GIO_BASE + 0x50U)) /* Pull Select Register (A) */
-
-
-/**
- * @brief This main function should run a simple GIO 'blink' loop...
- */
+/* ------------------------------------------------------------------ */
+/*  main                                                                */
+/* ------------------------------------------------------------------ */
 int main(void)
 {
-    volatile int i = 10;
+    /*
+     * Full system init:
+     *   - Watchdog disable
+     *   - SYSESR clear
+     *   - CLKCNTL.PENA enable
+     *   - PCR1 peripheral wakeup
+     *   - Clock source → LPO_HIGH (~10 MHz)
+     *   - IOMM mux GIOA[0] → GIO
+     *   - GIO reset release
+     *   - GIOA[0] push-pull output, initially low
+     */
+    tms570_system_init();
 
-    /* GIO Global Control Register */
-    GIOGCR0 |= (1U << 0);
+    /* Blink GIOA[0] forever */
+    for (;;)
+    {
+        gio_set(0);
+        delay(500000U);
 
-    /* Define GPIOA0 as pull-push output */
-    GIODIRA |= (1U << 0); /* define as output */
-    GIOPDRA &= ~(1U << 0); /* define as pull-push */
+        gio_clear(0);
+        delay(500000U);
+    }
 
-    MAIN_LOOP:
-        GIODOUTA ^= (1U << 0); /* Toggle GIO in loop */
-
-        i++;
-
-        if (i > 25)
-        {
-            i = 10;
-        }
-
-    goto MAIN_LOOP;
-
-    return 0;
+    return 0; /* never reached */
 }

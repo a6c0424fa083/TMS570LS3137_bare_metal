@@ -103,8 +103,12 @@ set(LINKER_FLAGS
 
 add_executable(${MAIN_TARGET_NAME}
     startup.s
-#    src/startup.c
+    src/tms570_init.c
     src/main.c
+)
+
+target_include_directories(${MAIN_TARGET_NAME} PRIVATE
+    ${CMAKE_SOURCE_DIR}/src
 )
 
 target_compile_options(${MAIN_TARGET_NAME} PRIVATE
