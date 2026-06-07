@@ -28,6 +28,9 @@ project(tms570_blink
     LANGUAGES C ASM
 )
 
+# define main target name
+set(MAIN_TARGET_NAME firmware)
+
 enable_testing()
 
 # ------------------------------------------------------------
@@ -35,11 +38,15 @@ enable_testing()
 # ------------------------------------------------------------
 
 set(CPU_FLAGS
-    -mcpu=cortex-r4
-#    -marm
-    -mthumb
+    -mcpu=cortex-r4f
+    -mfpu=vfpv3-d16
+    -mfloat-abi=hard
+    -marm
+#    -mthumb
     -mbig-endian
+#    -mlittle-endian
 #    -mbe8
+    -march=armv7-r
 )
 
 # ------------------------------------------------------------
@@ -83,18 +90,20 @@ set(LINKER_SCRIPT ${CMAKE_SOURCE_DIR}/linker.ld)
 set(LINKER_FLAGS
     -T${LINKER_SCRIPT}
     -nostartfiles
+    -mbig-endian
+#    -mlittle-endian
     -Wl,--gc-sections
+    -Wl,--print-memory-usage
+    -Wl,-Map=${MAIN_TARGET_NAME}.map
 )
 
 # ------------------------------------------------------------
 # Target
 # ------------------------------------------------------------
 
-set(MAIN_TARGET_NAME firmware)
-
 add_executable(${MAIN_TARGET_NAME}
     startup.s
-    src/startup.c
+#    src/startup.c
     src/main.c
 )
 
