@@ -97,47 +97,53 @@ _fiq_handler:
     .type _start, %function
 
 _start:
-    /* Disable interrupts */
-    cpsid   if
+    /* Disable IRQ and FIQ - replaces: cpsid if */
+    mrs     r0, cpsr
+    orr     r0, r0, #(I_BIT | F_BIT)
+    msr     cpsr_c, r0
 
-    /*
-     * Initialize RAM with ECC
-     * The TMS570 requires writing to all RAM locations before reading
-     * to initialize the ECC bits. We use the hardware memory init feature.
-     */
     bl      _init_memory_ecc
 
-    /*
-     * Initialize Stack Pointers for all modes
-     */
-
-    /* FIQ mode stack */
-    /* Instead of: cps #MODE_FIQ */
+    /* FIQ mode - replaces: cps #MODE_FIQ */
     mrs     r0, cpsr
     bic     r0, r0, #0x1F
     orr     r0, r0, #MODE_FIQ
     msr     cpsr_c, r0
-    
     ldr     sp, =__stack_fiq_top__
 
-    /* IRQ mode stack */
-    cps     #MODE_IRQ
+    /* IRQ mode - replaces: cps #MODE_IRQ */
+    mrs     r0, cpsr
+    bic     r0, r0, #0x1F
+    orr     r0, r0, #MODE_IRQ
+    msr     cpsr_c, r0
     ldr     sp, =__stack_irq_top__
 
-    /* Abort mode stack */
-    cps     #MODE_ABT
+    /* Abort mode - replaces: cps #MODE_ABT */
+    mrs     r0, cpsr
+    bic     r0, r0, #0x1F
+    orr     r0, r0, #MODE_ABT
+    msr     cpsr_c, r0
     ldr     sp, =__stack_abt_top__
 
-    /* Undefined mode stack */
-    cps     #MODE_UND
+    /* Undefined mode - replaces: cps #MODE_UND */
+    mrs     r0, cpsr
+    bic     r0, r0, #0x1F
+    orr     r0, r0, #MODE_UND
+    msr     cpsr_c, r0
     ldr     sp, =__stack_und_top__
 
-    /* Supervisor mode stack */
-    cps     #MODE_SVC
+    /* Supervisor mode - replaces: cps #MODE_SVC */
+    mrs     r0, cpsr
+    bic     r0, r0, #0x1F
+    orr     r0, r0, #MODE_SVC
+    msr     cpsr_c, r0
     ldr     sp, =__stack_svc_top__
 
-    /* System mode stack (also used by User mode) */
-    cps     #MODE_SYS
+    /* System mode - replaces: cps #MODE_SYS */
+    mrs     r0, cpsr
+    bic     r0, r0, #0x1F
+    orr     r0, r0, #MODE_SYS
+    msr     cpsr_c, r0
     ldr     sp, =__stack_sys_top__
 
     /*
