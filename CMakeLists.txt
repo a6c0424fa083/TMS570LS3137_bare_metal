@@ -136,5 +136,20 @@ add_custom_command(
             $<TARGET_FILE:${MAIN_TARGET_NAME}>
             $<TARGET_FILE_DIR:${MAIN_TARGET_NAME}>/${MAIN_TARGET_NAME}.bin
 
+        COMMAND ${CMAKE_OBJCOPY}
+        --remove-section=.ARM.attributes
+        --remove-section=.comment
+        --remove-section=.debug_line
+        --remove-section=.debug_info
+        --remove-section=.debug_abbrev
+        --remove-section=.debug_rnglists
+        --remove-section=.debug_str
+        --remove-section=.debug_macro
+        --input-target=elf32-bigarm
+        --output-target=elf32-bigarm
+        --reverse-bytes=4
+        $<TARGET_FILE:${MAIN_TARGET_NAME}>
+        $<TARGET_FILE_DIR:${MAIN_TARGET_NAME}>/${MAIN_TARGET_NAME}_swapped.elf
+
         COMMENT "Generating HEX and BIN files from ELF"
 )

@@ -21,7 +21,7 @@
  * Cortex-R4F startup with ECC RAM initialization
  */
 
-    .syntax divided /* unified */
+    /*.syntax divided*/ /* unified */
     .arch armv7-r
     .fpu vfpv3-d16
     .arm
@@ -241,7 +241,8 @@ _init_vfp:
     mrc     p15, 0, r0, c1, c0, 2
     orr     r0, r0, #(0xF << 20)    /* Full access to CP10, CP11 */
     mcr     p15, 0, r0, c1, c0, 2
-    isb
+    /* replaces: isb */
+    mcr     p15, 0, r0, c7, c5, 4
 
     /* Enable VFP */
     vmrs    r0, fpexc
