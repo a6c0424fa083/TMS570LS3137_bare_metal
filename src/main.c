@@ -10,7 +10,7 @@
  * This files content falls under the
  * GNU General Public License V. 3
  * (see LICENSE file for more context)
- * 
+ *
  ************************************************************
  * @author      Jannis Sauer
  * @date        2026-05-22
@@ -52,7 +52,7 @@ int main(void)
     GIODIRA |= (1U << 0); /* define as output */
     GIOPDRA &= ~(1U << 0); /* define as pull-push */
 
-    MIAN_LOOP:
+    MAIN_LOOP:
         GIODOUTA ^= (1U << 0); /* Toggle GIO in loop */
 
         i++;
@@ -62,7 +62,7 @@ int main(void)
             i = 10;
         }
 
-    goto MIAN_LOOP;
+    goto MAIN_LOOP;
 
     return 0;
 }
